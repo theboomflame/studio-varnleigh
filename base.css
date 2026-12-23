@@ -205,3 +205,18 @@ html{scroll-padding-top:6.25rem}
  .film-ready .film-copy h1>span>span,.vn-film .film-frame,.vn-film .film-frame img,.vn-film .film-project,.film-progress::after{animation:none!important;transition:none!important}
  .vn-film .film-frame img{transform:none}
 }
+
+/* Fit the cue, progress and controls on the first screen, including short laptops. */
+.film-copy h1{max-width:min(100%,17ch)}
+@media(min-width:651px) and (max-height:790px){
+ .film-copy{padding-block:clamp(1.55rem,4svh,3rem) clamp(1rem,3svh,2rem)}
+ .film-copy h1{font-size:clamp(3.25rem,min(7.6vw,14svh),7.4rem)}
+ .film-rail-inner{min-height:6rem}
+}
+@media(max-width:650px){
+ .vn-film{min-height:max(30rem,calc(100svh - 66px))}
+ .film-copy h1{max-width:100%}
+}
+@media(max-width:650px) and (max-height:650px){
+ .film-copy{padding-block:1.75rem 1.4rem}
+}
