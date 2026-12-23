@@ -84,22 +84,139 @@ if (brief) {
 
 const hero = document.querySelector('[data-hero-carousel]');
 if (hero) {
-  const photos = [...hero.querySelectorAll('[data-hero-slide]')];
-  const titles = [...hero.querySelectorAll('[data-hero-link]')];
+  const scenes = [...hero.querySelectorAll('[data-hero-slide]')];
+  const projects = [...hero.querySelectorAll('[data-hero-link]')];
   const count = hero.querySelector('[data-hero-count]');
+  const status = hero.querySelector('[data-hero-announcement]');
+  const auto = hero.querySelector('[data-hero-auto]');
+  const autoIcon = hero.querySelector('[data-hero-auto-icon]');
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const autoplayDelay = 6900;
   let current = 0;
-  function showSlide(selection) {
-    current = (selection + photos.length) % photos.length;
-    photos.forEach((photo, index) => { photo.hidden = index !== current; });
-    titles.forEach((title, index) => { title.hidden = index !== current; });
-    count.textContent = `${current + 1} / ${photos.length}`;
+  let active = false;
+  let requested = !preference.matches;
+  let inView = true;
+  let timer;
+  let transitionEnd;
+  let touchStart = null;
+  let pending = 0;
+
+  function isPlaying() {
+    return requested && !preference.matches && !document.hidden && inView;
   }
-  hero.querySelector('[data-hero-prev]').addEventListener('click', () => showSlide(current - 1));
-  hero.querySelector('[data-hero-next]').addEventListener('click', () => showSlide(current + 1));
-  const controls = hero.querySelector('.varn-carousel-controls');
-  controls.addEventListener('keydown', (event) => {
+
+  function syncClock() {
+    clearTimeout(timer);
+    hero.classList.toggle('is-playing', isPlaying());
+    autoIcon.textContent = requested ? 'Ⅱ' : '▷';
+    auto.setAttribute('aria-label', requested ? 'Pause slideshow' : 'Play slideshow');
+    auto.hidden = preference.matches;
+    if (isPlaying() && !active) timer = window.setTimeout(() => show(1, false), autoplayDelay);
+  }
+
+  function choosePlay(value) {
+    requested = Boolean(value) && !preference.matches;
+    syncClock();
+  }
+
+  function resetScene(scene) {
+    scene.classList.remove('is-current', 'is-arriving', 'is-leaving');
+    scene.hidden = true;
+  }
+
+  async function show(direction, userAction) {
+    if (userAction) choosePlay(false);
+    if (active) {
+      if (userAction) pending = direction;
+      return;
+    }
+    clearTimeout(timer);
+    active = true;
+    const next = (current + direction + scenes.length) % scenes.length;
+    const old = scenes[current];
+    const incoming = scenes[next];
+    const incomingImage = incoming.querySelector('img');
+    incomingImage.loading = 'eager';
+    if (incomingImage.decode && !incomingImage.complete) {
+      try { await incomingImage.decode(); } catch {}
+    }
+    if (!userAction && !pending && !isPlaying()) {
+      active = false;
+      return;
+    }
+    hero.dataset.direction = direction > 0 ? 'next' : 'previous';
+    hero.classList.remove('is-changing');
+    void hero.offsetWidth;
+    hero.classList.add('is-changing');
+
+    old.classList.add('is-leaving');
+    incoming.hidden = false;
+    incoming.classList.add('is-arriving');
+    projects[current].hidden = true;
+    projects[next].hidden = false;
+    current = next;
+    const projectName = projects[current].querySelector('.film-project-name').textContent;
+    count.textContent = [current + 1, scenes.length].map(number => String(number).padStart(2, '0')).join(' / ');
+    if (userAction) status.textContent = `${projectName}, project ${current + 1} of ${scenes.length}.`;
+
+    const finish = () => {
+      resetScene(old);
+      incoming.classList.remove('is-arriving');
+      incoming.classList.add('is-current');
+      hero.classList.remove('is-changing');
+      active = false;
+      finishIfReduced = null;
+      if (pending) {
+        const nextDirection = pending;
+        pending = 0;
+        show(nextDirection, true);
+      } else syncClock();
+    };
+    if (preference.matches) finish();
+    else {
+      transitionEnd = window.setTimeout(finish, 1120);
+      finishIfReduced = () => { clearTimeout(transitionEnd); finish(); };
+    }
+  }
+  let finishIfReduced = null;
+
+  hero.querySelector('[data-hero-prev]').addEventListener('click', () => show(-1, true));
+  hero.querySelector('[data-hero-next]').addEventListener('click', () => show(1, true));
+  auto.addEventListener('click', () => choosePlay(!requested));
+  hero.addEventListener('focusin', event => { if (event.target !== auto) choosePlay(false); });
+  hero.querySelector('.film-controls').addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    showSlide(current + (event.key === 'ArrowRight' ? 1 : -1));
+    show(event.key === 'ArrowRight' ? 1 : -1, true);
   });
+  hero.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1 || event.target.closest('button, a')) return;
+    const {clientX, clientY} = event.touches[0];
+    touchStart = {x: clientX, y: clientY};
+  }, {passive:true});
+  hero.addEventListener('touchend', event => {
+    if (!touchStart || !event.changedTouches.length) return;
+    const {clientX, clientY} = event.changedTouches[0];
+    const x = clientX - touchStart.x;
+    const y = clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.55) show(x < 0 ? 1 : -1, true);
+  }, {passive:true});
+  hero.addEventListener('touchcancel', () => { touchStart = null; }, {passive:true});
+  document.addEventListener('visibilitychange', syncClock);
+  preference.addEventListener('change', event => {
+    if (event.matches) {
+      if (finishIfReduced) finishIfReduced();
+      choosePlay(false);
+    } else syncClock();
+  });
+  if ('IntersectionObserver' in window) {
+    const watcher = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncClock();
+    }, {threshold:0.18});
+    watcher.observe(hero);
+  }
+  hero.classList.add('film-ready');
+  syncClock();
 }
