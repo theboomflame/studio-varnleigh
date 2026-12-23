@@ -220,3 +220,26 @@ if (hero) {
   hero.classList.add('film-ready');
   syncClock();
 }
+
+// Extend the homepage's architectural shutter to photographs and chapter changes.
+(() => {
+  const main = document.querySelector('main');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!main || motion.matches) return;
+  main.classList.add('vn-motion');
+  const chapters = main.querySelectorAll(
+    '.vn-work-rows .project-card, .vn-case-notes, .vn-case-next, .varn-studio, .varn-guide-img, .steps, .vn-faq, .vn-brief-form'
+  );
+  chapters.forEach(section => [...section.querySelectorAll('article, .steps li')].forEach((item, i) => {
+    item.style.setProperty('--index-beat', String(Math.min(i,4)));
+  }));
+  if (!('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(({target, isIntersecting}) => {
+      if (!isIntersecting) return;
+      target.classList.add('vn-in-view');
+      observer.unobserve(target);
+    });
+  }, {threshold:.10});
+  chapters.forEach(section => observer.observe(section));
+})();

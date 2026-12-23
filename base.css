@@ -220,3 +220,25 @@ html{scroll-padding-top:6.25rem}
 @media(max-width:650px) and (max-height:650px){
  .film-copy{padding-block:1.75rem 1.4rem}
 }
+
+/* Interior pages inherit the film's shutters, changing axis with the composition. */
+.vn-motion h1:not(.film-copy h1){animation:vn-type-in 725ms cubic-bezier(.18,.72,.22,1) both}
+.vn-motion .vn-case-opening .vn-case-photo,.vn-motion .vn-work-intro figure,.vn-motion .vn-studio-intro figure{overflow:hidden}
+.vn-motion .vn-case-opening img,.vn-motion .vn-work-intro img{animation:vn-side-shutter 1125ms 100ms cubic-bezier(.66,.04,.14,1) both}
+.vn-motion .vn-studio-intro img,.vn-motion .vn-guide-img.vn-in-view img,.vn-motion .varn-studio.vn-in-view img{animation:vn-top-shutter 1030ms cubic-bezier(.66,.04,.14,1) both}
+.vn-motion .vn-work-rows .project-card.vn-in-view img{animation:vn-side-shutter 890ms cubic-bezier(.66,.04,.14,1) both}
+.vn-motion .view-panel:not([hidden]) img{animation:vn-top-shutter 520ms cubic-bezier(.45,.04,.22,1) both}
+.vn-motion .vn-case-notes.vn-in-view article,.vn-motion .vn-case-next.vn-in-view article,.vn-motion .steps.vn-in-view li{
+ animation:vn-type-in 650ms cubic-bezier(.2,.72,.22,1) both;animation-delay:calc(var(--index-beat,0)*70ms)
+}
+.vn-motion .vn-brief-form.vn-in-view aside,.vn-motion .vn-faq.vn-in-view details,.vn-motion .brief-output:not([hidden]){
+ animation:vn-type-in 580ms cubic-bezier(.2,.72,.22,1) both
+}
+.vn-motion .vn-faq details[open]>p{animation:vn-type-in 285ms cubic-bezier(.2,.72,.22,1) both}
+.vn-case-opening .vn-case-title,.vn-work-intro .wrap>div{padding-bottom:.3rem}
+.vn-case-design .specs div{padding-block:.92rem}
+.vn-case-design .specs{border-top:2px solid #8f3225}
+@keyframes vn-type-in{from{transform:translateY(16px);opacity:.55}to{transform:none;opacity:1}}
+@keyframes vn-side-shutter{from{clip-path:inset(0 100% 0 0);transform:scale(1.035)}to{clip-path:inset(0);transform:none}}
+@keyframes vn-top-shutter{from{clip-path:inset(0 0 100% 0);transform:scale(1.03)}to{clip-path:inset(0);transform:none}}
+@media(prefers-reduced-motion:reduce){.vn-motion *, .vn-motion *::before,.vn-motion *::after{animation:none!important;transition:none!important}}
