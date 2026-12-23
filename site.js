@@ -81,3 +81,25 @@ if (brief) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }
+
+const hero = document.querySelector('[data-hero-carousel]');
+if (hero) {
+  const photos = [...hero.querySelectorAll('[data-hero-slide]')];
+  const titles = [...hero.querySelectorAll('[data-hero-link]')];
+  const count = hero.querySelector('[data-hero-count]');
+  let current = 0;
+  function showSlide(selection) {
+    current = (selection + photos.length) % photos.length;
+    photos.forEach((photo, index) => { photo.hidden = index !== current; });
+    titles.forEach((title, index) => { title.hidden = index !== current; });
+    count.textContent = `${current + 1} / ${photos.length}`;
+  }
+  hero.querySelector('[data-hero-prev]').addEventListener('click', () => showSlide(current - 1));
+  hero.querySelector('[data-hero-next]').addEventListener('click', () => showSlide(current + 1));
+  const controls = hero.querySelector('.varn-carousel-controls');
+  controls.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showSlide(current + (event.key === 'ArrowRight' ? 1 : -1));
+  });
+}
