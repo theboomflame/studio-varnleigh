@@ -91,7 +91,7 @@ if (hero) {
   const auto = hero.querySelector('[data-hero-auto]');
   const autoIcon = hero.querySelector('[data-hero-auto-icon]');
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const autoplayDelay = 6900;
+  const autoplayDelay = 8100;
   let current = 0;
   let active = false;
   let requested = !preference.matches;
@@ -116,7 +116,34 @@ if (hero) {
 
   function choosePlay(value) {
     requested = Boolean(value) && !preference.matches;
+    if (requested) prepareDetail(scenes[current]);
     syncClock();
+  }
+
+  // Load the second shot behind the wide frame; a failed detail never covers it.
+  function prepareDetail(scene) {
+    if (preference.matches || scene.dataset.detail) return;
+    const detail = scene.querySelector('[data-detail-shot]');
+    if (!detail) return;
+    scene.dataset.detail = 'loading';
+    const ready = () => {
+      if (detail.naturalWidth) scene.dataset.detail = 'ready';
+      else scene.dataset.detail = 'unavailable';
+    };
+    const failed = () => { scene.dataset.detail = 'unavailable'; };
+    detail.loading = 'eager';
+    if (typeof detail.decode === 'function') detail.decode().then(ready, () => {
+      if (detail.complete) ready();
+      else {
+        detail.addEventListener('load', ready, {once:true});
+        detail.addEventListener('error', failed, {once:true});
+      }
+    });
+    else if (detail.complete) ready();
+    else {
+      detail.addEventListener('load', ready, {once:true});
+      detail.addEventListener('error', failed, {once:true});
+    }
   }
 
   function resetScene(scene) {
@@ -137,6 +164,7 @@ if (hero) {
     const incoming = scenes[next];
     const incomingImage = incoming.querySelector('img');
     incomingImage.loading = 'eager';
+    if (requested) prepareDetail(incoming);
     if (incomingImage.decode && !incomingImage.complete) {
       try { await incomingImage.decode(); } catch {}
     }
@@ -218,6 +246,7 @@ if (hero) {
     watcher.observe(hero);
   }
   hero.classList.add('film-ready');
+  if (requested) prepareDetail(scenes[current]);
   syncClock();
 }
 

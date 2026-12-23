@@ -242,3 +242,41 @@ html{scroll-padding-top:6.25rem}
 @keyframes vn-side-shutter{from{clip-path:inset(0 100% 0 0);transform:scale(1.035)}to{clip-path:inset(0);transform:none}}
 @keyframes vn-top-shutter{from{clip-path:inset(0 0 100% 0);transform:scale(1.03)}to{clip-path:inset(0);transform:none}}
 @media(prefers-reduced-motion:reduce){.vn-motion *, .vn-motion *::before,.vn-motion *::after{animation:none!important;transition:none!important}}
+
+/* The cut happens inside the scene, before the shutter moves to another project. */
+.film-detail{
+ position:absolute;inset:0;display:block;visibility:hidden;z-index:1;overflow:hidden;
+ transform:translateZ(0);pointer-events:none;
+}
+.film-ready .film-frame.is-current[data-detail=ready] .film-detail{
+ visibility:visible;animation:film-detail-cut 8100ms linear both;animation-play-state:paused;
+}
+.film-ready .film-frame.is-current[data-detail=ready] .film-detail img{
+ animation:film-detail-drift 8100ms cubic-bezier(.21,.64,.28,1) both;animation-play-state:paused;
+ transform-origin:var(--detail-origin,58% 51%);object-position:var(--detail-position,58% 59%);
+}
+.film-ready.is-playing .film-frame.is-current[data-detail=ready] .film-detail,
+.film-ready.is-playing .film-frame.is-current[data-detail=ready] .film-detail img{animation-play-state:running}
+.film-frame{--detail-scale-from:1.11;--detail-scale-to:1.035}
+.film-kiln{--detail-origin:80% 56%;--detail-position:76% 52%;--detail-scale-from:1.49;--detail-scale-to:1.68}
+.film-court{--detail-origin:74% 53%;--detail-position:71% 50%;--detail-scale-from:1.42;--detail-scale-to:1.6}
+@keyframes film-detail-cut{
+ 0%,43%{opacity:0;clip-path:inset(100% 0 0);filter:brightness(.93)}
+ 44%{opacity:1;clip-path:inset(100% 0 0);filter:brightness(.93);animation-timing-function:cubic-bezier(.66,.05,.18,1)}
+ 53%,100%{opacity:1;clip-path:inset(0);filter:brightness(1)}
+}
+@keyframes film-detail-drift{
+ 0%,44%{transform:scale(var(--detail-scale-from)) translate3d(0,1%,0)}
+ 100%{transform:scale(var(--detail-scale-to)) translate3d(0,0,0)}
+}
+.is-playing:not(.is-changing) .film-progress::after{animation-duration:8100ms}
+.film-progress::before{
+ content:"";position:absolute;top:0;bottom:0;left:45.2%;width:2px;z-index:2;background:#31291f;opacity:.75;
+}
+.film-progress{position:relative}
+@media(max-width:650px){
+ .film-frame{--detail-position:64% 58%}
+ .film-kiln{--detail-origin:73% 52%;--detail-position:62% 55%;--detail-scale-from:1.28;--detail-scale-to:1.42}
+ .film-court{--detail-origin:67% 52%;--detail-position:65% 56%;--detail-scale-from:1.28;--detail-scale-to:1.4}
+}
+@media(prefers-reduced-motion:reduce){.film-detail{display:none!important}}
